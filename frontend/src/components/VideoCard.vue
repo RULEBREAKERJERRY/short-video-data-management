@@ -76,9 +76,6 @@ onBeforeUnmount(() => clearTimeout(hoverTimer))
       <span v-if="previewReady" class="preview-pill" aria-hidden="true">
         <i class="live-dot" />预览
       </span>
-      <span v-else class="play-badge" aria-hidden="true">
-        <AppIcon name="play" :size="15" />
-      </span>
 
       <div class="media-overlay">
         <div class="overlay-stats">
@@ -153,29 +150,6 @@ onBeforeUnmount(() => clearTimeout(hoverTimer))
   transition: opacity 0.24s ease;
 }
 .hover-preview-video.visible { opacity: 1; }
-
-.play-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 3;
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 50%;
-  background: rgb(15 23 42 / 66%);
-  backdrop-filter: blur(6px);
-  color: #fff;
-  opacity: 0;
-  transform: scale(0.9);
-  transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
-}
-.video-card:hover .play-badge {
-  opacity: 1;
-  transform: scale(1);
-  background: var(--brand);
-}
 
 .preview-pill {
   position: absolute;

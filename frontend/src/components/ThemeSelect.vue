@@ -65,7 +65,7 @@ function onCustomColorInput(event: Event) {
             type="button"
             class="reset-btn"
             @click="theme.resetAppearance()">
-            <AppIcon name="refresh" :size="13" />
+            <AppIcon name="refresh" :size="12" />
             <span>恢复默认</span>
           </button>
         </header>
@@ -192,6 +192,8 @@ function onCustomColorInput(event: Event) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  min-height: 35px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
@@ -199,7 +201,9 @@ function onCustomColorInput(event: Event) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 22px;
   font-size: 14px;
+  line-height: 1;
   color: var(--text);
 }
 .head-title :deep(svg) {
@@ -210,14 +214,17 @@ function onCustomColorInput(event: Event) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
+  height: 22px;
+  padding: 0 7px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface-subtle);
   color: var(--muted);
   cursor: pointer;
-  font-size: 11.5px;
+  font-size: 11px;
+  line-height: 1;
   font-weight: 600;
+  white-space: nowrap;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 .reset-btn:hover {

@@ -8,6 +8,7 @@ import mascotRightClosed from '../assets/mascots/mascot-right-closed.png'
 import mascotRightOpen from '../assets/mascots/mascot-right-open.png'
 import { useAuthStore, type AuthMode } from '../stores/auth'
 import AppIcon from './AppIcon.vue'
+import AuthMatrixCanvas from './AuthMatrixCanvas.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -119,8 +120,10 @@ async function submit() {
     </button>
 
     <div class="bili-auth-body">
-      <!-- 左侧预留留白区（仿 teriteri-client / B站左栏，暂留白供后续扩展二维码或插画） -->
-      <div class="bili-left-blank" aria-hidden="true" />
+      <!-- 左侧字符/像素点阵动画区（复刻 teriteri-client 双 Canvas 渲染） -->
+      <div class="bili-left-stage">
+        <AuthMatrixCanvas />
+      </div>
 
       <!-- 经典居中竖向细分割线 -->
       <div class="bili-divider" aria-hidden="true" />
@@ -302,10 +305,14 @@ async function submit() {
   align-items: center;
 }
 
-/* 左侧留白区 */
-.bili-left-blank {
-  flex: 0 0 250px;
-  align-self: stretch;
+/* 左侧字符点阵动画区 */
+.bili-left-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 252px;
+  align-items: center;
+  justify-content: center;
 }
 
 /* B站标志性居中竖向分割线 */
@@ -539,7 +546,7 @@ async function submit() {
   .bili-auth-body {
     min-height: 0;
   }
-  .bili-left-blank,
+  .bili-left-stage,
   .bili-divider {
     display: none;
   }

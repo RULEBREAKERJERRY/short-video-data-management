@@ -7,6 +7,7 @@ import AppIcon, { type IconName } from '../../components/AppIcon.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import UserAvatar from '../../components/UserAvatar.vue'
 import VideoCard from '../../components/VideoCard.vue'
+import profileBanner from '../../assets/profile-waterfront-banner.webp'
 import { useAuthStore } from '../../stores/auth'
 import type { DataRow, PageResult } from '../../types'
 
@@ -112,8 +113,7 @@ watch(() => auth.user?.userId, uid => {
     <!-- teriteri-client Creator Space Header -->
     <section class="space-banner-card">
       <div class="banner-cover" aria-hidden="true">
-        <div class="banner-glow one" />
-        <div class="banner-glow two" />
+        <img class="banner-image" :src="profileBanner" alt="" />
       </div>
 
       <div class="space-body">
@@ -223,29 +223,20 @@ watch(() => auth.user?.userId, uid => {
 
 .banner-cover {
   position: relative;
-  height: 132px;
+  height: clamp(128px, 11.6vw, 160px);
   overflow: hidden;
-  background:
-    linear-gradient(125deg, #0f172a 0%, #1e293b 48%, color-mix(in srgb, var(--brand) 36%, #131826) 100%);
+  background: linear-gradient(125deg, #6b72a8 0%, #c988a5 55%, #8489c5 100%);
 }
-.banner-glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(42px);
+.banner-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: filter 0.2s ease;
 }
-.banner-glow.one {
-  top: -50px;
-  right: 12%;
-  width: 240px;
-  height: 180px;
-  background: color-mix(in srgb, var(--brand) 44%, transparent);
-}
-.banner-glow.two {
-  bottom: -60px;
-  left: 16%;
-  width: 220px;
-  height: 160px;
-  background: color-mix(in srgb, var(--brand-complement) 34%, transparent);
+:global(html.dark) .banner-image {
+  filter: brightness(0.86) saturate(0.95);
 }
 
 .space-body {

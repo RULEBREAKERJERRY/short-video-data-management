@@ -1,7 +1,7 @@
-.idea/
-.vscode/
 .DS_Store
-.env
+.idea/
+.local/
+.vscode/
 backend/target/
 frontend/node_modules/
 frontend/dist/
@@ -17,14 +17,3 @@ storage/videos/*
 !storage/videos/music-*.webm
 !storage/videos/sports-*.webm
 !storage/videos/other-*.webm
-!storage/videos/life-*.jpg
-!storage/videos/food-*.jpg
-!storage/videos/travel-*.jpg
-!storage/videos/knowledge-*.jpg
-!storage/videos/tech-*.jpg
-!storage/videos/music-*.jpg
-!storage/videos/sports-*.jpg
-!storage/videos/other-*.jpg
-
-# 本地独立实验环境（MySQL 8.0.40 免安装包、数据目录、venv、浏览器验证脚本），不入库
-.local/

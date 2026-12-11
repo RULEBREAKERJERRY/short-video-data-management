@@ -323,8 +323,9 @@ async function submit() {
   display: flex;
   flex: 1;
   min-width: 0;
+  min-height: 246px;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 /* 顶部文字 Tab */

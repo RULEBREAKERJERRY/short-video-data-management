@@ -35,13 +35,13 @@ seed_snapshot: BEGIN
 
     -- 演示账号资料（13 条）
     INSERT INTO users (id, username, password_hash, nickname, bio, avatar_url, role, status, created_at, updated_at) VALUES
-        (1, '图哔哩值班员', demo_password_hash, '图哔哩值班员', '课程设计管理员账号', '/default-avatar.png', 'ADMIN', 'ACTIVE', '2026-11-27 16:43:19.917000', '2026-12-11 14:51:30.632000'),
+        (1, '图哔哩值班员', demo_password_hash, '图哔哩值班员', '图哔哩社区值班与内容维护', '/default-avatar.png', 'ADMIN', 'ACTIVE', '2026-11-27 16:43:19.917000', '2026-12-11 14:51:30.632000'),
         (2, '今天也在拍', demo_password_hash, '今天也在拍', '喜欢旅行和摄影', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-27 16:43:19.917000', '2026-12-04 00:08:33.040000'),
         (3, '像素罐头', demo_password_hash, '像素罐头', '科技区创作者', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-27 16:43:19.917000', '2026-12-04 00:08:33.040000'),
-        (4, '林岚', demo_password_hash, '林岚', '演示作者 · 记录花园里的光线与颜色', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
-        (5, '晚风散步', demo_password_hash, '晚风散步', '演示作者 · 用短片写下旅途观察', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
-        (6, '好奇补给站', demo_password_hash, '好奇补给站', '演示作者 · 分享微距观察和影像笔记', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
-        (7, '顾舟', demo_password_hash, '顾舟', '演示作者 · 研究对焦与画面构图', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
+        (4, '林岚', demo_password_hash, '林岚', '记录花园里的光线与颜色', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
+        (5, '晚风散步', demo_password_hash, '晚风散步', '用短片写下旅途观察', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
+        (6, '好奇补给站', demo_password_hash, '好奇补给站', '分享微距观察和影像笔记', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
+        (7, '顾舟', demo_password_hash, '顾舟', '研究对焦与画面构图', '/default-avatar.png', 'USER', 'ACTIVE', '2026-11-29 11:46:16.769000', '2026-12-04 00:08:33.040000'),
         (8, '针脚慢慢', demo_password_hash, '针脚慢慢', '把手边的小事拍成短片。', '/default-avatar.png', 'USER', 'ACTIVE', '2026-12-01 07:08:00.000000', '2026-12-01 07:08:00.000000'),
         (9, '锅边一勺', demo_password_hash, '锅边一勺', '记录厨房里的声音和香气。', '/default-avatar.png', 'USER', 'ACTIVE', '2026-12-01 07:15:00.000000', '2026-12-01 07:15:00.000000'),
         (10, '走到下一站', demo_password_hash, '走到下一站', '看看路上遇到的风景与表演。', '/default-avatar.png', 'USER', 'ACTIVE', '2026-12-01 07:22:00.000000', '2026-12-01 07:22:00.000000'),

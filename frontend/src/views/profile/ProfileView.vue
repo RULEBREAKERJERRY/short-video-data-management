@@ -180,10 +180,10 @@ watch(() => auth.user?.userId, uid => {
               <UserAvatar :name="user.nickname" :size="46" />
               <div class="user-info">
                 <div class="user-title">
-                  <strong>{{ user.nickname }}</strong>
-                  <span>@{{ user.username }}</span>
+                  <strong :title="user.nickname">{{ user.nickname }}</strong>
+                  <span :title="`@${user.username}`">@{{ user.username }}</span>
                 </div>
-                <p>{{ user.bio || '这个人还没有填写简介。' }}</p>
+                <p :title="user.bio || ''">{{ user.bio || '这个人还没有填写简介。' }}</p>
               </div>
               <time>关注于 {{ fmt(user.followedAt || user.followed_at) }}</time>
             </router-link>
@@ -197,10 +197,10 @@ watch(() => auth.user?.userId, uid => {
               <UserAvatar :name="user.nickname" :size="46" />
               <div class="user-info">
                 <div class="user-title">
-                  <strong>{{ user.nickname }}</strong>
-                  <span>@{{ user.username }}</span>
+                  <strong :title="user.nickname">{{ user.nickname }}</strong>
+                  <span :title="`@${user.username}`">@{{ user.username }}</span>
                 </div>
-                <p>{{ user.bio || '这个人还没有填写简介。' }}</p>
+                <p :title="user.bio || ''">{{ user.bio || '这个人还没有填写简介。' }}</p>
               </div>
               <time>关注于 {{ fmt(user.followedAt || user.followed_at) }}</time>
             </router-link>
@@ -385,11 +385,29 @@ button.kpi-card { cursor: pointer; }
 .user-info { min-width: 0; }
 .user-title {
   display: flex;
+  min-width: 0;
   align-items: baseline;
   gap: 7px;
 }
-.user-title strong { color: var(--text); font-size: 14px; font-weight: 650; }
-.user-title span { color: var(--muted); font-size: 12px; }
+.user-title strong {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-title span {
+  flex: 0 2 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .user-info p {
   overflow: hidden;
   margin: 4px 0 0;

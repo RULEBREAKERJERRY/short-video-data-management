@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import http, { dataOf } from '../../api/http'
 import AppIcon from '../../components/AppIcon.vue'
 import AuditTrailDrawer from '../../components/AuditTrailDrawer.vue'
@@ -105,9 +105,21 @@ function reset() {
   search()
 }
 
-function onSizeChange() {
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+async function onPageChange() {
+  await load()
+  await nextTick()
+  scrollToTop()
+}
+
+async function onSizeChange() {
   filters.page = 1
-  load()
+  await load()
+  await nextTick()
+  scrollToTop()
 }
 
 async function loadAudits() {
@@ -327,7 +339,7 @@ onMounted(() => {
         :total="total"
         v-model:current-page="filters.page"
         v-model:page-size="filters.size"
-        @current-change="load"
+        @current-change="onPageChange"
         @size-change="onSizeChange" />
     </section>
     </template>

@@ -9,7 +9,7 @@
 | 1 | `01_schema.sql` | 建库、12 张表、主外键与 `CHECK` | — |
 | 2 | `02_indexes.sql` | 17 个二级索引，按列数判重后可重复执行 | 01 |
 | 3 | `03_views.sql` | 统计视图 `v_video_statistics` | 01 |
-| 4 | `04_seed.sql` | 分类、测试账号、可核验样例 | 01 |
+| 4 | `04_seed.sql` | 导入 8 个分类、15 个账号、45 条公开视频、82 条评论及互动和关注历史 | 01 |
 | 5 | `05_required_queries.sql` | 必做关联查询与四项综合统计（查询演示） | 04 |
 | 6 | `06_transaction_demo.sql` | 事务成功与回滚存储过程（事务演示） | 04 |
 | 7 | `07_generate_test_data.sql` | 1 万条行为 + 2000 评论 + 2000 关注 | 04 |
@@ -25,15 +25,20 @@
 | 17 | `17_video_covers.sql` | 为已有数据库增加可选视频封面 | 01 |
 | 18 | `18_refresh_demo_usernames.sql` | 将已有的 7 个演示账号更新为新版账号名和同名昵称 | 01、15 |
 
-两种执行方式：
+基础初始化和性能实验分别运行以下命令。
 
 ```bash
-# 建结构并执行基础演示（01—06、10、11、13—16、18）
+# 使用 Docker Compose 初始化结构和演示数据
 ./scripts/init-database.sh
 
-# 连造数与性能/高级查询一起跑（再加 07、08、09、12）
+# 使用本机项目 MySQL 初始化结构和演示数据
+./scripts/init-database.sh --local
+
+# 追加造数与性能、进阶查询（07、08、09、12）
 ./scripts/init-database.sh --perf
 ```
+
+`04_seed.sql` 在空库中一次写入整份快照。已含用户、视频或分类的库会跳过快照导入。快照保留记录 ID 和时间，复建的账号统一使用演示密码 `password`。并发和审计实验按需单独执行 `11_concurrency.sql` 和 `13_trigger_demo.sql`。
 
 Docker Compose 首次创建数据卷时执行 `01`—`04` 和 `10`。已有库可按[快速启动](../README.md#快速启动)单独运行 `10_triggers.sql` 补齐审计结构。
 
@@ -58,5 +63,5 @@ mysql -uroot --force < database/13_trigger_demo.sql
 - 建表用 `CREATE TABLE IF NOT EXISTS`；
 - 索引用 `rebuild_videos_index` 存储过程，比对 `information_schema.STATISTICS` 的列数后决定是否重建（列定义从 2 列改到 3 列时只判"索引存在"会跳过）；
 - 视图用 `CREATE OR REPLACE`；
-- 种子数据用 `ON DUPLICATE KEY UPDATE`；
+- 种子快照在空库中通过单个事务导入；
 - 造数脚本用 `NOT EXISTS` 与特征串（如 `content LIKE '性能评论内容%'`）判重，重复执行不会翻倍。

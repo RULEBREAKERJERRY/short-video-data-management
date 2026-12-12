@@ -97,5 +97,3 @@ erDiagram
 三个 `videos` 联合索引都以 `id DESC` 结尾（如 `(status, published_at DESC, id DESC)`），使列表页 `ORDER BY published_at DESC, id DESC` 完全由索引顺序满足，不留 `Sort` 节点。索引重建需绕过外键对索引的隐式占用（`ERROR 1553`），由 `02_indexes.sql` 的 `rebuild_videos_index` 处理。
 
 `video_likes`、`video_favorites` 上不需要额外建 `video_id` 索引——InnoDB 已为外键自动创建。
-
-

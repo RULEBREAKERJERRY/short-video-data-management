@@ -4,9 +4,9 @@ import type { DataRow } from '../types'
 
 const props = defineProps<{ items: DataRow[] }>()
 
-const W = 760
-const H = 252
-const pad = { top: 20, right: 20, bottom: 34, left: 42 }
+const W = 580
+const H = 228
+const pad = { top: 20, right: 18, bottom: 32, left: 40 }
 const plotW = W - pad.left - pad.right
 const plotH = H - pad.top - pad.bottom
 
@@ -137,10 +137,10 @@ const activePoint = computed(() =>
           stroke-dasharray="5 3"
           stroke-linecap="round" />
 
-        <!-- X Axis Labels -->
+        <!-- X Axis Labels (aligned from rightmost / latest date) -->
         <g v-for="pt in points" :key="pt.fullDate">
           <text
-            v-if="pt.index % labelStride === 0 || pt.index === points.length - 1"
+            v-if="(points.length - 1 - pt.index) % labelStride === 0"
             :x="pt.x"
             :y="H - 10"
             text-anchor="middle"

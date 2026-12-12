@@ -133,7 +133,7 @@
         GROUP BY u.id, u.username, u.nickname
         HAVING COUNT(DISTINCT DATE(p.started_at)) &gt;= 3
         ORDER BY watched_days DESC, recent_plays DESC, u.id ASC
-        LIMIT 10
+        LIMIT 8
     </select>
 
     <!-- 创作者作品产出与播放汇总（含逻辑删除作品保留统计） -->

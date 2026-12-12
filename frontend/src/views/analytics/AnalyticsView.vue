@@ -14,7 +14,7 @@ import type { DataRow } from '../../types'
 
 const auth = useAuthStore()
 
-const days = ref(14)
+const days = ref(7)
 const loading = ref(false)
 const recLoading = ref(false)
 const followingBusyId = ref<number | null>(null)
@@ -138,13 +138,7 @@ onMounted(() => {
   <div class="page analytics-page">
     <PageHeader
       title="数据洞察"
-      subtitle="查看播放趋势、热门作品和创作者推荐。">
-      <div class="range-pills" role="group" aria-label="趋势时间范围">
-        <button type="button" :class="{ active: days === 7 }" @click="switchDays(7)">近 7 天</button>
-        <button type="button" :class="{ active: days === 14 }" @click="switchDays(14)">近 14 天</button>
-        <button type="button" :class="{ active: days === 30 }" @click="switchDays(30)">近 30 天</button>
-      </div>
-    </PageHeader>
+      subtitle="查看播放趋势、热门作品和创作者推荐。" />
 
     <!-- Row 1: Core KPI Strip -->
     <div class="kpi-row">
@@ -166,9 +160,16 @@ onMounted(() => {
             <h2>每日播放量与观看人数</h2>
             <p>同一观众一天内多次观看，观看人数只计一次。</p>
           </div>
+          <div class="range-pills" role="group" aria-label="趋势时间范围">
+            <button type="button" :class="{ active: days === 7 }" @click="switchDays(7)">近 7 天</button>
+            <button type="button" :class="{ active: days === 14 }" @click="switchDays(14)">近 14 天</button>
+            <button type="button" :class="{ active: days === 30 }" @click="switchDays(30)">近 30 天</button>
+          </div>
         </div>
-        <TrendAreaChart v-if="dailyTrend.length" :items="dailyTrend" />
-        <EmptyState v-else icon="chart" title="暂无趋势数据" />
+        <div class="chart-body">
+          <TrendAreaChart v-if="dailyTrend.length" :items="dailyTrend" />
+          <EmptyState v-else icon="chart" title="暂无趋势数据" />
+        </div>
       </section>
 
       <section class="panel chart-panel">
@@ -178,11 +179,13 @@ onMounted(() => {
             <p>点击图表中的频道，可查看该频道的热门作品。</p>
           </div>
         </div>
-        <CategoryDonutChart
-          v-if="categoryShare.length"
-          :items="categoryShare"
-          @select="selectCategoryFromDonut" />
-        <EmptyState v-else icon="chart" title="暂无分类统计" />
+        <div class="chart-body">
+          <CategoryDonutChart
+            v-if="categoryShare.length"
+            :items="categoryShare"
+            @select="selectCategoryFromDonut" />
+          <EmptyState v-else icon="chart" title="暂无分类统计" />
+        </div>
       </section>
     </div>
 
@@ -298,110 +301,109 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- Row 4: Category Top 3 Window Ranking + Loyal Viewers & Author Leaderboard -->
-    <div class="bottom-bento">
-      <section class="panel top3-panel">
-        <div class="panel-head">
+    <!-- Row 4: Category Top 3 Window Ranking (Full-Width Horizontal) -->
+    <section class="panel top3-panel">
+      <div class="panel-head">
+        <div>
+          <h2>各频道热门作品前三名</h2>
+          <p>按播放量从高到低排列。</p>
+        </div>
+      </div>
+
+      <div class="cat-filter-strip">
+        <button
+          type="button"
+          :class="{ active: !selectedCategory }"
+          @click="selectedCategory = undefined">
+          全部频道
+        </button>
+        <button
+          v-for="cat in categoryShare"
+          :key="get(cat, 'categoryId', 'category_id')"
+          type="button"
+          :class="{ active: selectedCategory === Number(get(cat, 'categoryId', 'category_id')) }"
+          @click="selectedCategory = Number(get(cat, 'categoryId', 'category_id'))">
+          {{ get(cat, 'categoryName', 'category_name') }}
+        </button>
+      </div>
+
+      <div v-if="filteredTopVideos.length" class="top3-grid">
+        <router-link
+          v-for="v in filteredTopVideos"
+          :key="get(v, 'videoId', 'video_id')"
+          :to="`/videos/${get(v, 'videoId', 'video_id')}`"
+          class="top3-card">
+          <div class="top3-thumb">
+            <VideoCover :file-path="v.filePath ?? v.file_path" :cover-path="v.coverPath ?? v.cover_path" />
+            <span class="medal" :class="`m-${get(v, 'rankInCategory', 'rank_in_category')}`">
+              {{ get(v, 'categoryName', 'category_name') }} #{{ get(v, 'rankInCategory', 'rank_in_category') }}
+            </span>
+          </div>
+          <div class="top3-info">
+            <h4>{{ v.title }}</h4>
+            <div class="top3-meta">
+              <span>{{ get(v, 'authorName', 'author_name') }}</span>
+              <b><AppIcon name="eye" :size="12" />{{ get(v, 'playCount', 'play_count') }}</b>
+            </div>
+          </div>
+        </router-link>
+      </div>
+      <EmptyState v-else icon="video" title="该频道暂无公开作品" />
+    </section>
+
+    <!-- Row 5: Loyal Viewers & Author Leaderboard (Side-by-Side Vertical) -->
+    <div class="leaderboards-grid">
+      <section class="panel compact-panel">
+        <div class="panel-head compact">
           <div>
-            <h2>各频道热门作品前三名</h2>
-            <p>按播放量从高到低排列。</p>
+            <h2>近 7 天高频活跃观众</h2>
+            <p>至少在 3 个不同日期观看过视频，展示前 8 名。</p>
           </div>
         </div>
-
-        <div class="cat-filter-strip">
-          <button
-            type="button"
-            :class="{ active: !selectedCategory }"
-            @click="selectedCategory = undefined">
-            全部频道
-          </button>
-          <button
-            v-for="cat in categoryShare"
-            :key="get(cat, 'categoryId', 'category_id')"
-            type="button"
-            :class="{ active: selectedCategory === Number(get(cat, 'categoryId', 'category_id')) }"
-            @click="selectedCategory = Number(get(cat, 'categoryId', 'category_id'))">
-            {{ get(cat, 'categoryName', 'category_name') }}
-          </button>
-        </div>
-
-        <div v-if="filteredTopVideos.length" class="top3-grid">
+        <div v-if="loyalViewers.length" class="mini-rows">
           <router-link
-            v-for="v in filteredTopVideos"
-            :key="get(v, 'videoId', 'video_id')"
-            :to="`/videos/${get(v, 'videoId', 'video_id')}`"
-            class="top3-card">
-            <div class="top3-thumb">
-              <VideoCover :file-path="v.filePath ?? v.file_path" :cover-path="v.coverPath ?? v.cover_path" />
-              <span class="medal" :class="`m-${get(v, 'rankInCategory', 'rank_in_category')}`">
-                {{ get(v, 'categoryName', 'category_name') }} #{{ get(v, 'rankInCategory', 'rank_in_category') }}
-              </span>
+            v-for="u in loyalViewers.slice(0, 8)"
+            :key="get(u, 'userId', 'user_id')"
+            :to="`/users/${get(u, 'userId', 'user_id')}`"
+            class="mini-row">
+            <UserAvatar :name="u.nickname" :size="30" />
+            <div class="mini-row-main">
+              <strong>{{ u.nickname }}</strong>
+              <small>@{{ u.username }}</small>
             </div>
-            <div class="top3-info">
-              <h4>{{ v.title }}</h4>
-              <div class="top3-meta">
-                <span>{{ get(v, 'authorName', 'author_name') }}</span>
-                <b><AppIcon name="eye" :size="12" />{{ get(v, 'playCount', 'play_count') }}</b>
-              </div>
-            </div>
+            <span class="days-pill">观看 {{ get(u, 'watchedDays', 'watched_days') }} 天 / {{ get(u, 'recentPlays', 'recent_plays') }} 次</span>
           </router-link>
         </div>
-        <EmptyState v-else icon="video" title="该频道暂无公开作品" />
+        <EmptyState v-else icon="clock" title="暂无连续活跃观众" />
       </section>
 
-      <div class="side-tables">
-        <section class="panel compact-panel">
-          <div class="panel-head compact">
-            <div>
-              <h2>近 7 天高频活跃观众</h2>
-              <p>至少在 3 个不同日期观看过视频。</p>
+      <section class="panel compact-panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>创作者作品与播放量</h2>
+            <p>包含已删除作品的历史数据，展示前 8 名。</p>
+          </div>
+        </div>
+        <div class="mini-rows">
+          <router-link
+            v-for="a in authorLeaderboard.slice(0, 8)"
+            :key="get(a, 'authorId', 'author_id')"
+            :to="`/users/${get(a, 'authorId', 'author_id')}`"
+            class="mini-row">
+            <UserAvatar :name="a.nickname" :size="30" />
+            <div class="mini-row-main">
+              <strong>{{ a.nickname }}</strong>
+              <small>
+                公开 {{ get(a, 'publishedCount', 'published_count') }} 作
+                <template v-if="Number(get(a, 'deletedCount', 'deleted_count')) > 0">
+                  · 已删 {{ get(a, 'deletedCount', 'deleted_count') }} 作
+                </template>
+              </small>
             </div>
-          </div>
-          <div v-if="loyalViewers.length" class="mini-rows">
-            <router-link
-              v-for="u in loyalViewers"
-              :key="get(u, 'userId', 'user_id')"
-              :to="`/users/${get(u, 'userId', 'user_id')}`"
-              class="mini-row">
-              <UserAvatar :name="u.nickname" :size="30" />
-              <div class="mini-row-main">
-                <strong>{{ u.nickname }}</strong>
-                <small>@{{ u.username }}</small>
-              </div>
-              <span class="days-pill">观看 {{ get(u, 'watchedDays', 'watched_days') }} 天 / {{ get(u, 'recentPlays', 'recent_plays') }} 次</span>
-            </router-link>
-          </div>
-          <EmptyState v-else icon="clock" title="暂无连续活跃观众" />
-        </section>
-
-        <section class="panel compact-panel">
-          <div class="panel-head compact">
-            <div>
-              <h2>创作者作品与播放量</h2>
-              <p>包含已删除作品的历史数据</p>
-            </div>
-          </div>
-          <div class="mini-rows">
-            <router-link
-              v-for="a in authorLeaderboard"
-              :key="get(a, 'authorId', 'author_id')"
-              :to="`/users/${get(a, 'authorId', 'author_id')}`"
-              class="mini-row">
-              <UserAvatar :name="a.nickname" :size="30" />
-              <div class="mini-row-main">
-                <strong>{{ a.nickname }}</strong>
-                <small>
-                  公开 {{ get(a, 'publishedCount', 'published_count') }} 作
-                  <template v-if="Number(get(a, 'deletedCount', 'deleted_count')) > 0">
-                    · 已删 {{ get(a, 'deletedCount', 'deleted_count') }} 作
-                  </template>
-                </small>
-              </div>
-              <b class="play-num">{{ get(a, 'totalPlays', 'total_plays') }} 播</b>
-            </router-link>
-          </div>
-        </section>
-      </div>
+            <b class="play-num">{{ get(a, 'totalPlays', 'total_plays') }} 播</b>
+          </router-link>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -409,20 +411,22 @@ onMounted(() => {
 <style scoped>
 .range-pills {
   display: inline-flex;
-  padding: 4px;
+  flex: none;
+  padding: 3px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--surface-subtle);
 }
 .range-pills button {
-  padding: 5px 14px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 650;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 .range-pills button.active {
@@ -475,11 +479,21 @@ onMounted(() => {
 /* Charts Bento */
 .charts-bento {
   display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(360px, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 18px;
 }
-.chart-panel { padding: 20px 22px; }
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+}
+.chart-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
 .panel-head {
   display: flex;
@@ -634,14 +648,11 @@ onMounted(() => {
 }
 .mini-visit:hover { border-color: var(--brand); color: var(--brand-deep); }
 
-/* Bottom Bento */
-.bottom-bento {
-  display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 1fr);
-  gap: 18px;
-  align-items: start;
+/* Top 3 Horizontal Section */
+.top3-panel {
+  margin-bottom: 18px;
+  padding: 20px 22px;
 }
-.top3-panel { padding: 20px 22px; }
 
 .cat-filter-strip {
   display: flex;
@@ -666,7 +677,7 @@ onMounted(() => {
 
 .top3-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 .top3-card {
@@ -733,8 +744,13 @@ onMounted(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.side-tables { display: grid; gap: 16px; }
-.compact-panel { padding: 18px 20px; }
+/* Side-by-Side Vertical Leaderboards */
+.leaderboards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.compact-panel { padding: 20px 22px; }
 .mini-rows { display: grid; gap: 8px; }
 .mini-row {
   display: grid;
@@ -768,9 +784,13 @@ onMounted(() => {
   .kpi-row { grid-template-columns: repeat(2, 1fr); }
   .charts-bento,
   .graph-columns,
-  .bottom-bento { grid-template-columns: 1fr; }
+  .leaderboards-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .top3-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-  .kpi-row { grid-template-columns: 1fr; }
+  .kpi-row,
+  .top3-grid { grid-template-columns: 1fr; }
 }
 </style>

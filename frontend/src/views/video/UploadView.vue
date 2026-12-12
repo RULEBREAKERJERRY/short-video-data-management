@@ -205,72 +205,70 @@ onBeforeUnmount(() => {
       badge="Upload Studio"
       subtitle="选择视频，填写作品信息后发布。" />
 
-    <div class="upload-layout">
-      <section class="media-column">
-        <input ref="fileInput" type="file" accept="video/*" hidden @change="onFileChange" />
-        <button
-          v-if="!file"
-          type="button"
-          class="drop-zone"
-          :class="{ dragging }"
-          @click="fileInput?.click()"
-          @dragover.prevent="dragging = true"
-          @dragleave.prevent="dragging = false"
-          @drop.prevent="onDrop">
-          <span class="drop-icon"><AppIcon name="upload" :size="30" /></span>
-          <strong>拖拽视频文件到此处，或点击选择</strong>
-          <small>支持 MP4、WebM、MOV 格式 · 单文件最大 200 MB</small>
-          <span class="choose-pill">选择本地视频</span>
-        </button>
+    <div class="upload-layout" :class="{ 'has-file': Boolean(file) }">
+      <input ref="fileInput" type="file" accept="video/*" hidden @change="onFileChange" />
+      <button
+        v-if="!file"
+        type="button"
+        class="drop-zone"
+        :class="{ dragging }"
+        @click="fileInput?.click()"
+        @dragover.prevent="dragging = true"
+        @dragleave.prevent="dragging = false"
+        @drop.prevent="onDrop">
+        <span class="drop-icon"><AppIcon name="upload" :size="30" /></span>
+        <strong>拖拽视频文件到此处，或点击选择</strong>
+        <small>支持 MP4、WebM、MOV 格式 · 单文件最大 200 MB</small>
+        <span class="choose-pill">选择本地视频</span>
+      </button>
 
-        <div
-          v-else
-          class="preview-card"
-          :class="{ dragging }"
-          @dragover.prevent="dragging = !busy"
-          @dragleave.prevent="dragging = false"
-          @drop.prevent="onDrop">
-          <video ref="player" :key="previewUrl" :src="previewUrl" controls playsinline />
-          <div class="file-meta">
-            <AppIcon name="video" :size="18" />
-            <span>{{ fileMeta }}</span>
-            <button type="button" :disabled="busy" @click="fileInput?.click()">更换视频</button>
-            <button type="button" :disabled="busy" @click="cancelSubmission">取消投稿</button>
-          </div>
-          <div class="cover-controls">
-            <img v-if="coverUrl" :src="coverUrl" alt="已选封面" />
-            <el-button size="small" :disabled="busy || capturing" @click="captureCover">将当前帧设为封面</el-button>
-            <el-button v-if="coverUrl" size="small" :disabled="busy" @click="clearCover">移除封面</el-button>
-          </div>
+      <div
+        v-else
+        class="preview-card"
+        :class="{ dragging }"
+        @dragover.prevent="dragging = !busy"
+        @dragleave.prevent="dragging = false"
+        @drop.prevent="onDrop">
+        <video ref="player" :key="previewUrl" :src="previewUrl" controls playsinline />
+        <div class="file-meta">
+          <AppIcon name="video" :size="18" />
+          <span>{{ fileMeta }}</span>
+          <button type="button" :disabled="busy" @click="fileInput?.click()">更换视频</button>
+          <button type="button" :disabled="busy" @click="cancelSubmission">取消投稿</button>
         </div>
+        <div class="cover-controls">
+          <img v-if="coverUrl" :src="coverUrl" alt="已选封面" />
+          <el-button size="small" :disabled="busy || capturing" @click="captureCover">将当前帧设为封面</el-button>
+          <el-button v-if="coverUrl" size="small" :disabled="busy" @click="clearCover">移除封面</el-button>
+        </div>
+      </div>
 
-        <div class="panel checklist-panel">
-          <h3>发布前检查</h3>
-          <div class="check-grid">
-            <div class="check-item" :class="{ done: Boolean(file) }">
-              <span><AppIcon name="check" :size="14" /></span>
-              <div>
-                <strong>视频文件</strong>
-                <small>{{ file ? '已选择视频' : '等待选择视频文件' }}</small>
-              </div>
+      <div class="panel checklist-panel">
+        <h3>发布前检查</h3>
+        <div class="check-grid">
+          <div class="check-item" :class="{ done: Boolean(file) }">
+            <span><AppIcon name="check" :size="14" /></span>
+            <div>
+              <strong>视频文件</strong>
+              <small>{{ file ? '已选择视频' : '等待选择视频文件' }}</small>
             </div>
-            <div class="check-item" :class="{ done: Boolean(form.title.trim()) }">
-              <span><AppIcon name="check" :size="14" /></span>
-              <div>
-                <strong>作品标题</strong>
-                <small>{{ form.title.trim() ? '已填写标题' : '请填写标题' }}</small>
-              </div>
+          </div>
+          <div class="check-item" :class="{ done: Boolean(form.title.trim()) }">
+            <span><AppIcon name="check" :size="14" /></span>
+            <div>
+              <strong>作品标题</strong>
+              <small>{{ form.title.trim() ? '已填写标题' : '请填写标题' }}</small>
             </div>
-            <div class="check-item" :class="{ done: Boolean(form.categoryId) }">
-              <span><AppIcon name="check" :size="14" /></span>
-              <div>
-                <strong>所属频道</strong>
-                <small>{{ form.categoryId ? '已选择频道' : '请选择频道' }}</small>
-              </div>
+          </div>
+          <div class="check-item" :class="{ done: Boolean(form.categoryId) }">
+            <span><AppIcon name="check" :size="14" /></span>
+            <div>
+              <strong>所属频道</strong>
+              <small>{{ form.categoryId ? '已选择频道' : '请选择频道' }}</small>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
       <section class="panel form-panel">
         <el-form label-position="top" @submit.prevent="submit">
@@ -291,7 +289,7 @@ onBeforeUnmount(() => {
             </div>
           </el-form-item>
 
-          <el-form-item label="作品简介">
+          <el-form-item label="作品简介" class="description-item">
             <el-input
               v-model="form.description"
               type="textarea"
@@ -317,17 +315,27 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.upload-page {
+  container-type: inline-size;
+}
+
 .upload-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) 420px;
-  gap: 20px;
-  align-items: start;
+  grid-template-rows: 1fr auto;
+  column-gap: 20px;
+  row-gap: 16px;
+  align-items: stretch;
 }
-.media-column { display: grid; gap: 16px; min-width: 0; }
+.upload-layout.has-file {
+  grid-template-rows: auto auto;
+}
 
 .drop-zone {
+  grid-column: 1;
+  grid-row: 1;
   display: grid;
-  min-height: 360px;
+  min-height: 260px;
   place-content: center;
   justify-items: center;
   gap: 12px;
@@ -369,6 +377,9 @@ onBeforeUnmount(() => {
 }
 
 .preview-card {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
@@ -387,6 +398,7 @@ onBeforeUnmount(() => {
 }
 .file-meta {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 9px;
   padding: 12px 16px;
@@ -395,6 +407,7 @@ onBeforeUnmount(() => {
 }
 .cover-controls {
   display: flex;
+  min-height: 40px;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
@@ -415,14 +428,21 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .file-meta button {
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--brand-deep);
   cursor: pointer;
   font-weight: 650;
+  line-height: 1.4;
   flex-shrink: 0;
 }
 
+.checklist-panel {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+}
 .checklist-panel h3 { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; }
 .check-grid {
   display: grid;
@@ -479,7 +499,43 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 
-.form-panel { padding: 24px; }
+.form-panel {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  min-height: calc((100cqi - 442px) * 0.5625 + 86px);
+  padding: 24px;
+}
+.upload-layout.has-file .form-panel {
+  grid-row: 1;
+}
+.form-panel :deep(.el-form) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.description-item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.description-item :deep(.el-form-item__content) {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+}
+.description-item :deep(.el-textarea) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.description-item :deep(.el-textarea__inner) {
+  flex: 1;
+  height: 100%;
+  min-height: 115px;
+  resize: none;
+}
 .submit-button {
   width: 100%;
   height: 42px;
@@ -495,7 +551,20 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 920px) {
-  .upload-layout { grid-template-columns: 1fr; }
+  .upload-layout,
+  .upload-layout.has-file {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .drop-zone,
+  .preview-card,
+  .checklist-panel,
+  .form-panel,
+  .upload-layout.has-file .form-panel {
+    grid-column: 1;
+    grid-row: auto;
+    min-height: auto;
+  }
   .check-grid { grid-template-columns: 1fr; }
 }
 </style>

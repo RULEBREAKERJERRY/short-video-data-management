@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import http, { dataOf, requestId } from '../../api/http'
 import AppIcon, { type IconName } from '../../components/AppIcon.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import ProfileEditDialog from '../../components/ProfileEditDialog.vue'
 import UserAvatar from '../../components/UserAvatar.vue'
 import VideoCard from '../../components/VideoCard.vue'
 import profileBanner from '../../assets/profile-waterfront-banner.webp'
@@ -22,6 +23,15 @@ const followerList = ref<DataRow[]>([])
 const activeTab = ref('works')
 const isFollowing = ref(false)
 const followBusy = ref(false)
+const editDialogOpen = ref(false)
+
+function onProfileSaved(payload: { nickname: string; bio: string }) {
+  profile.value = {
+    ...profile.value,
+    nickname: payload.nickname,
+    bio: payload.bio
+  }
+}
 
 const userId = computed(() => Number(route.params.id))
 const isSelf = computed(() => auth.user?.userId === userId.value)
@@ -139,9 +149,7 @@ watch(() => auth.user?.userId, uid => {
             <AppIcon v-if="!isFollowing" name="plus" :size="15" />
             {{ isFollowing ? '已关注' : '关注 TA' }}
           </el-button>
-          <router-link v-else-if="isSelf" to="/center">
-            <el-button>编辑资料</el-button>
-          </router-link>
+          <el-button v-else-if="isSelf" @click="editDialogOpen = true">编辑资料</el-button>
         </div>
       </div>
     </section>
@@ -209,6 +217,11 @@ watch(() => auth.user?.userId, uid => {
         </el-tab-pane>
       </el-tabs>
     </section>
+
+    <ProfileEditDialog
+      v-model="editDialogOpen"
+      :profile="profile"
+      @saved="onProfileSaved" />
   </div>
 </template>
 

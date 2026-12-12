@@ -9,42 +9,42 @@
     <sql id="behaviorSource">
         SELECT 'PLAY' behavior_type, p.user_id actor_user_id, actor.nickname actor_name,
                p.video_id, v.title video_title, v.author_id target_user_id,
-               author.nickname target_name, p.started_at occurred_at, NULL detail
+               author.nickname target_name, p.started_at occurred_at, NULL detail, p.id event_id
         FROM play_records p
         JOIN users actor ON actor.id=p.user_id
         JOIN videos v ON v.id=p.video_id
         JOIN users author ON author.id=v.author_id
         UNION ALL
         SELECT le.event_type, le.user_id, actor.nickname, le.video_id, v.title,
-               v.author_id, author.nickname, le.occurred_at, NULL
+               v.author_id, author.nickname, le.occurred_at, NULL, le.id
         FROM like_events le
         JOIN users actor ON actor.id=le.user_id
         JOIN videos v ON v.id=le.video_id
         JOIN users author ON author.id=v.author_id
         UNION ALL
         SELECT fe.event_type, fe.user_id, actor.nickname, fe.video_id, v.title,
-               v.author_id, author.nickname, fe.occurred_at, NULL
+               v.author_id, author.nickname, fe.occurred_at, NULL, fe.id
         FROM favorite_events fe
         JOIN users actor ON actor.id=fe.user_id
         JOIN videos v ON v.id=fe.video_id
         JOIN users author ON author.id=v.author_id
         UNION ALL
         SELECT 'SHARE', s.user_id, actor.nickname, s.video_id, v.title,
-               v.author_id, author.nickname, s.shared_at, NULL
+               v.author_id, author.nickname, s.shared_at, NULL, s.id
         FROM share_records s
         JOIN users actor ON actor.id=s.user_id
         JOIN videos v ON v.id=s.video_id
         JOIN users author ON author.id=v.author_id
         UNION ALL
         SELECT 'COMMENT', c.user_id, actor.nickname, c.video_id, v.title,
-               v.author_id, author.nickname, c.created_at, c.content
+               v.author_id, author.nickname, c.created_at, c.content, c.id
         FROM comments c
         JOIN users actor ON actor.id=c.user_id
         JOIN videos v ON v.id=c.video_id
         JOIN users author ON author.id=v.author_id
         UNION ALL
         SELECT 'COMMENT_DELETE', c.user_id, actor.nickname, c.video_id, v.title,
-               v.author_id, author.nickname, c.deleted_at, c.content
+               v.author_id, author.nickname, c.deleted_at, c.content, c.id
         FROM comments c
         JOIN users actor ON actor.id=c.user_id
         JOIN videos v ON v.id=c.video_id
@@ -52,7 +52,7 @@
         WHERE c.is_deleted=TRUE
         UNION ALL
         SELECT f.event_type, f.follower_id, actor.nickname, NULL, NULL,
-               f.followed_id, target.nickname, f.occurred_at, NULL
+               f.followed_id, target.nickname, f.occurred_at, NULL, f.id
         FROM follow_events f
         JOIN users actor ON actor.id=f.follower_id
         JOIN users target ON target.id=f.followed_id
@@ -69,9 +69,11 @@
     </sql>
 
     <select id="query" resultType="map">
-        SELECT * FROM (<include refid="behaviorSource"/>) b
+        SELECT b.behavior_type, b.actor_user_id, b.actor_name, b.video_id, b.video_title,
+               b.target_user_id, b.target_name, b.occurred_at, b.detail
+        FROM (<include refid="behaviorSource"/>) b
         <include refid="behaviorWhere"/>
-        ORDER BY b.occurred_at DESC
+        ORDER BY b.occurred_at DESC, b.behavior_type, b.event_id DESC
         LIMIT #{size} OFFSET #{offset}
     </select>
 

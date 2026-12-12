@@ -1,6 +1,8 @@
 # 数据字典
 
-数据库使用 MySQL 8.0、InnoDB、`utf8mb4`。所有 `BIGINT UNSIGNED` 编号均为非负整数；时间精度为毫秒。外键删除策略均为 `RESTRICT`，避免破坏历史记录。
+系统使用 MySQL 8.0.29 或更高版本，存储引擎为 InnoDB，字符集为 `utf8mb4`。所有 `BIGINT UNSIGNED` 编号均为非负整数，时间精度为毫秒。外键删除策略均为 `RESTRICT`，避免破坏历史记录。
+
+以下 13 张表共 77 个字段。除标注“可空”的字段外，其余字段均为 `NOT NULL`。PK 表示主键，FK 表示外键，UK 表示唯一约束。
 
 ## `users` 用户
 
@@ -35,6 +37,7 @@
 | `title` | VARCHAR(120) | 非空 | CHECK 去空格后非空 | 标题 |
 | `description` | VARCHAR(1000) | 非空，`''` |  | 简介 |
 | `file_path` | VARCHAR(500) | 非空 |  | 视频相对地址 |
+| `cover_path` | VARCHAR(500) | 可空，默认 `NULL` |  | 视频封面相对地址，未上传封面时为空 |
 | `status` | VARCHAR(16) | `PUBLISHED` | CHECK `PUBLISHED/DELETED` | 发布状态 |
 | `published_at` | DATETIME(3) | 当前时间 |  | 发布时间 |
 | `updated_at` | DATETIME(3) | 自动更新 |  | 修改时间 |
@@ -131,6 +134,7 @@
 | `user_id` | BIGINT UNSIGNED | 非空 | FK → 用户 | 评论作者 |
 | `video_id` | BIGINT UNSIGNED | 非空 | FK → 视频 | 所属视频 |
 | `content` | VARCHAR(1000) | 非空 | CHECK 去空格后非空 | 评论内容 |
+| `request_id` | VARCHAR(64) | 可空，默认 `NULL` | 联合 UK `(user_id, video_id, request_id)` | 评论请求编号，按 `utf8mb4_bin` 区分大小写。未提供编号时允许多次评论 |
 | `created_at` | DATETIME(3) | 当前时间 |  | 发表时间 |
 | `is_deleted` | BOOLEAN | `FALSE` |  | 逻辑删除标志 |
 | `deleted_at` | DATETIME(3) | 可空 | 与删除标志联合 CHECK | 删除时间 |
@@ -150,7 +154,7 @@
 | `new_deleted_at` | DATETIME(3) | 可空 |  | 变更后删除时间 |
 | `changed_at` | DATETIME(3) | 当前时间 | 索引 | 记录时间 |
 
-索引：`idx_audit_video_time (video_id, changed_at DESC)`、`idx_audit_action_time (action, changed_at DESC)`。
+索引：`idx_audit_video_time (video_id, changed_at)`、`idx_audit_action_time (action, changed_at)`。
 
 两个触发器：
 

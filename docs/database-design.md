@@ -21,7 +21,7 @@
 
 - 用户：USERS（<u>id</u>, username UK, password_hash, nickname, bio, avatar_url, role, status, created_at, updated_at）
 - 分类：VIDEO_CATEGORIES（<u>id</u>, name UK, sort_order）
-- 视频：VIDEOS（<u>id</u>, author_id FK, category_id FK, title, description, file_path, status, published_at, updated_at, deleted_at）
+- 视频：VIDEOS（<u>id</u>, author_id FK, category_id FK, title, description, file_path, cover_path, status, published_at, updated_at, deleted_at）
 - 当前关注：FOLLOW_RELATIONS（<u>follower_id FK, followed_id FK</u>, followed_at）
 - 关注历史：FOLLOW_EVENTS（<u>id</u>, follower_id FK, followed_id FK, event_type, occurred_at, request_id UK）
 - 当前点赞：VIDEO_LIKES（<u>user_id FK, video_id FK</u>, liked_at）
@@ -30,7 +30,8 @@
 - 收藏历史：FAVORITE_EVENTS（<u>id</u>, user_id FK, video_id FK, event_type, occurred_at, request_id UK）
 - 播放记录：PLAY_RECORDS（<u>id</u>, user_id FK, video_id FK, started_at, request_id UK）
 - 转发记录：SHARE_RECORDS（<u>id</u>, user_id FK, video_id FK, shared_at, request_id UK）
-- 评论：COMMENTS（<u>id</u>, user_id FK, video_id FK, content, created_at, is_deleted, deleted_at）
+- 评论：COMMENTS（<u>id</u>, user_id FK, video_id FK, content, request_id, created_at, is_deleted, deleted_at）
+- 作品状态审计：VIDEO_AUDIT（<u>id</u>, video_id, action, old_status, new_status, old_deleted_at, new_deleted_at, changed_at）
 
 ## E-R 关系
 
@@ -55,6 +56,7 @@ erDiagram
     USERS ||--o{ SHARE_RECORDS : shares
     VIDEOS ||--o{ COMMENTS : contains
     USERS ||--o{ COMMENTS : writes
+    VIDEOS ||..o{ VIDEO_AUDIT : "状态审计（无外键）"
 ```
 
 ## 统计口径

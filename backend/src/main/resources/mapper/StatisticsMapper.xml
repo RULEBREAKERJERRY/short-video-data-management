@@ -52,6 +52,7 @@
                    COUNT(DISTINCT user_id) AS unique_viewer_count
             FROM play_records
             WHERE started_at &gt;= DATE_SUB(CURDATE(), INTERVAL (#{days} - 1) DAY)
+              AND started_at &lt; NOW(3)
             GROUP BY DATE(started_at)
         )
         SELECT DATE_FORMAT(ds.play_date, '%m-%d') AS label,
@@ -129,7 +130,8 @@
                COUNT(p.id) AS recent_plays
         FROM users u
         JOIN play_records p ON p.user_id = u.id
-        WHERE p.started_at &gt;= DATE_SUB(NOW(), INTERVAL 7 DAY)
+        WHERE p.started_at &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+          AND p.started_at &lt; NOW(3)
         GROUP BY u.id, u.username, u.nickname
         HAVING COUNT(DISTINCT DATE(p.started_at)) &gt;= 3
         ORDER BY watched_days DESC, recent_plays DESC, u.id ASC

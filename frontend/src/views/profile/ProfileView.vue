@@ -171,7 +171,7 @@ watch(() => auth.user?.userId, uid => {
           <div v-if="videos.length" class="video-grid">
             <VideoCard v-for="video in videos" :key="video.id" :video="video" :show-author="false" />
           </div>
-          <EmptyState v-else icon="video" title="暂无公开作品" description="这位创作者还没有公开发布的视频。" />
+          <EmptyState v-else icon="video" title="暂无公开作品" />
         </el-tab-pane>
 
         <el-tab-pane :label="`关注 (${value(stats, 'followingCount', 'following_count')})`" name="following">

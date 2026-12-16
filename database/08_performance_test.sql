@@ -13,7 +13,7 @@
 --           再执行 09（1000 用户、5000 视频、10 万条行为）观察扩展性。
 --
 -- 执行方式：mysql -uroot < 08_performance_test.sql
--- 每组查询连续执行三次取中位数，避免冷缓存干扰。
+-- 手册脚本采集三轮计划。完整耗时由独立客户端测量。
 -- =============================================================================
 USE short_video;
 
@@ -81,9 +81,11 @@ ANALYZE TABLE play_records;
 -- 即使只取 12 行也要先把全部聚合算完。
 -- -----------------------------------------------------------------------------
 
--- D 组：原写法（VideoMapper.list 的等价语句）
+-- benchmark D
+-- 组：原写法（VideoMapper.list 的等价语句）
 EXPLAIN ANALYZE
-SELECT v.id, v.title, s.current_like_count, s.play_count
+SELECT v.id, v.title, s.current_like_count, s.current_favorite_count,
+       s.play_count, s.unique_viewer_count, s.share_count, s.valid_comment_count
 FROM videos v
 JOIN users u ON u.id = v.author_id
 JOIN video_categories vc ON vc.id = v.category_id
@@ -92,10 +94,12 @@ WHERE v.status = 'PUBLISHED'
 ORDER BY v.published_at DESC, v.id DESC
 LIMIT 12;
 
--- D2 组：先分页再聚合的派生表写法
--- 实测无效：MySQL 会把派生表与外层合并，视图依旧被完整物化
+-- benchmark D2
+-- 组：先分页再聚合的派生表写法
+-- 检查 LIMIT 后的派生表能否缩小视图内部的聚合范围。
 EXPLAIN ANALYZE
-SELECT v.id, v.title, s.current_like_count, s.play_count
+SELECT v.id, v.title, s.current_like_count, s.current_favorite_count,
+       s.play_count, s.unique_viewer_count, s.share_count, s.valid_comment_count
 FROM (SELECT id, author_id, category_id, title, published_at
       FROM videos WHERE status = 'PUBLISHED'
       ORDER BY published_at DESC, id DESC LIMIT 12) v
@@ -104,17 +108,20 @@ JOIN video_categories vc ON vc.id = v.category_id
 JOIN v_video_statistics s ON s.video_id = v.id
 ORDER BY v.published_at DESC, v.id DESC;
 
--- D3 组：改写为按 video_id 走索引的相关子查询
+-- benchmark D3
+-- 组：改写为按 video_id 走索引的相关子查询
 -- 期望：外层只扫索引取 12 行，子查询 loops=12，每行都是一次索引查找
 EXPLAIN ANALYZE
 SELECT v.id, v.title,
-       (SELECT COUNT(*) FROM video_likes l WHERE l.video_id = v.id) AS like_count,
-       (SELECT COUNT(*) FROM video_favorites f WHERE f.video_id = v.id) AS favorite_count,
+       (SELECT COUNT(*) FROM video_likes l WHERE l.video_id = v.id) AS current_like_count,
+       (SELECT COUNT(*) FROM video_favorites f WHERE f.video_id = v.id) AS current_favorite_count,
        (SELECT COUNT(*) FROM play_records p WHERE p.video_id = v.id) AS play_count,
-       (SELECT COUNT(DISTINCT p.user_id) FROM play_records p WHERE p.video_id = v.id) AS uv,
+       (SELECT COUNT(DISTINCT p.user_id) FROM play_records p WHERE p.video_id = v.id) AS unique_viewer_count,
        (SELECT COUNT(*) FROM share_records s WHERE s.video_id = v.id) AS share_count,
-       (SELECT COUNT(*) FROM comments c WHERE c.video_id = v.id AND c.is_deleted = FALSE) AS comment_count
+       (SELECT COUNT(*) FROM comments c WHERE c.video_id = v.id AND c.is_deleted = FALSE) AS valid_comment_count
 FROM videos v
+JOIN users u ON u.id = v.author_id
+JOIN video_categories vc ON vc.id = v.category_id
 WHERE v.status = 'PUBLISHED'
 ORDER BY v.published_at DESC, v.id DESC
 LIMIT 12;

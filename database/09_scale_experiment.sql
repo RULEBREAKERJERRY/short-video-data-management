@@ -14,6 +14,9 @@ USE short_video;
 
 SET SESSION cte_max_recursion_depth = 300000;
 
+-- 清理、造数和事件写入一起提交。须在独立实例以批处理运行，遇错断开连接回滚。
+START TRANSACTION;
+
 -- ---------------------------------------------------------------- 清理旧数据
 -- 注意：当前关系表 video_likes / video_favorites 必须先删，
 -- 否则外键 fk_*_current_video 会阻止后面删除 videos 行。
@@ -74,38 +77,40 @@ SELECT @user_base + (n - 1) % 1000,
 FROM seq;
 
 -- ---------------------------------------------------------------- 点赞 8000（当前关系 + 历史事件）
-INSERT IGNORE INTO video_likes(user_id, video_id, liked_at)
+-- 每轮覆盖 1000 名用户，固定用户的目标作品逐轮偏移一位。
+-- 仅模拟首次建立关系，重复组合应直接报错，避免静默丢失样本。
+INSERT INTO video_likes(user_id, video_id, liked_at)
 WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 8000)
-SELECT @user_base + (n - 1) % 1000,
-       @video_base + (n * 41) % 5000,
+SELECT @user_base + MOD(n - 1, 1000),
+       @video_base + MOD(MOD(n - 1, 1000) * 41 + FLOOR((n - 1) / 1000), 5000),
        DATE_SUB(NOW(), INTERVAL (n % 30) DAY)
 FROM seq;
 
-INSERT IGNORE INTO like_events(user_id, video_id, event_type, occurred_at, request_id)
-WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 8000)
-SELECT @user_base + (n - 1) % 1000,
-       @video_base + (n * 41) % 5000,
-       'LIKE',
-       DATE_SUB(NOW(), INTERVAL (n % 30) DAY),
-       CONCAT('perf2-like-', n)
-FROM seq;
+-- 从本批实际关系复制时间和双方编号，避免独立生成事件造成偏差。
+INSERT INTO like_events(user_id, video_id, event_type, occurred_at, request_id)
+SELECT user_id, video_id, 'LIKE', liked_at,
+       CONCAT('perf2-like-', user_id, '-', video_id)
+FROM video_likes
+WHERE user_id BETWEEN @user_base AND @user_base + 999
+  AND video_id BETWEEN @video_base AND @video_base + 4999;
 
 -- ---------------------------------------------------------------- 收藏 6000
-INSERT IGNORE INTO video_favorites(user_id, video_id, favorited_at)
+-- 每轮覆盖 1000 名用户，固定用户的目标作品逐轮偏移一位。
+-- 仅模拟首次建立关系，重复组合应直接报错，避免静默丢失样本。
+INSERT INTO video_favorites(user_id, video_id, favorited_at)
 WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 6000)
-SELECT @user_base + (n - 1) % 1000,
-       @video_base + (n * 53) % 5000,
+SELECT @user_base + MOD(n - 1, 1000),
+       @video_base + MOD(MOD(n - 1, 1000) * 53 + FLOOR((n - 1) / 1000), 5000),
        DATE_SUB(NOW(), INTERVAL (n % 30) DAY)
 FROM seq;
 
-INSERT IGNORE INTO favorite_events(user_id, video_id, event_type, occurred_at, request_id)
-WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 6000)
-SELECT @user_base + (n - 1) % 1000,
-       @video_base + (n * 53) % 5000,
-       'FAVORITE',
-       DATE_SUB(NOW(), INTERVAL (n % 30) DAY),
-       CONCAT('perf2-favorite-', n)
-FROM seq;
+-- 从本批实际关系复制时间和双方编号，避免独立生成事件造成偏差。
+INSERT INTO favorite_events(user_id, video_id, event_type, occurred_at, request_id)
+SELECT user_id, video_id, 'FAVORITE', favorited_at,
+       CONCAT('perf2-favorite-', user_id, '-', video_id)
+FROM video_favorites
+WHERE user_id BETWEEN @user_base AND @user_base + 999
+  AND video_id BETWEEN @video_base AND @video_base + 4999;
 
 -- ---------------------------------------------------------------- 转发 4000
 INSERT IGNORE INTO share_records(user_id, video_id, shared_at, request_id)
@@ -127,7 +132,7 @@ SELECT @user_base + (n - 1) % 1000,
        IF(n % 10 = 0, DATE_SUB(NOW(), INTERVAL (n % 30) DAY) + INTERVAL 1 HOUR, NULL)
 FROM seq;
 
--- ---------------------------------------------------------------- 关注 3000
+-- ---------------------------------------------------------------- 关注候选 3000
 -- 关注图刻意造成「有中心、但不完全是星型」的形状：
 --   2/3 的关注指向 20 个核心用户 —— 保证任意两个用户之间都有共同关注；
 --   1/3 的关注指向 1000 人里的随机对象 —— 保证二度关注里会出现非中心的人。
@@ -146,21 +151,16 @@ SELECT follower_id, followed_id, DATE_SUB(NOW(), INTERVAL (n % 60) DAY)
 FROM edges
 WHERE follower_id <> followed_id;
 
-INSERT IGNORE INTO follow_events(follower_id, followed_id, event_type, occurred_at, request_id)
-WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 3000),
-edges AS (
-    SELECT n,
-           @user_base + (n - 1) % 1000 AS follower_id,
-           @user_base + IF(MOD(n, 3) = 0,
-                           MOD(n * 13, 1000),
-                           1 + MOD(n * 7 + FLOOR((n - 1) / 1000) * 13, 20)) AS followed_id
-    FROM seq
-)
-SELECT follower_id, followed_id, 'FOLLOW',
-       DATE_SUB(NOW(), INTERVAL (n % 60) DAY),
-       CONCAT('perf2-follow-', n)
-FROM edges
-WHERE follower_id <> followed_id;
+-- 只为去重、排除自关注后的实际关系追加事件。
+INSERT INTO follow_events(follower_id, followed_id, event_type, occurred_at, request_id)
+SELECT follower_id, followed_id, 'FOLLOW', followed_at,
+       CONCAT('perf2-follow-', follower_id, '-', followed_id)
+FROM follow_relations
+WHERE follower_id BETWEEN @user_base AND @user_base + 999
+  AND followed_id BETWEEN @user_base AND @user_base + 999;
+
+-- ANALYZE TABLE 前显式提交，计数按当前关系和作品行为明细统计。
+COMMIT;
 
 ANALYZE TABLE users, videos, play_records, video_likes, video_favorites,
               like_events, favorite_events, share_records, comments, follow_relations;

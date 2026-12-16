@@ -10,22 +10,9 @@
 
 ## 快速启动
 
-完整的本机启动步骤及常用数据库操作见 [docs/本机启动与数据库操作指南.md](docs/本机启动与数据库操作指南.md)。
+首次使用请按[本机启动与数据库操作指南](docs/本机启动与数据库操作指南.md)操作，选择 [Windows](docs/本机启动与数据库操作指南.md#windows) 或 [Linux / macOS](docs/本机启动与数据库操作指南.md#unix) 启动 MySQL，再初始化并验证项目库。
 
-在仓库根目录按顺序执行：
-
-```bash
-# 1. 初始化数据库（空库导入 13 个账号、45 条视频、82 条评论及互动历史）
-./scripts/init-database.sh          # 自动识别独立实例或连接 127.0.0.1:3306
-
-# 2. 启动后端（http://localhost:8080）
-./scripts/start-backend.sh
-
-# 3. 启动前端（http://localhost:5173）
-./scripts/start-frontend.sh
-```
-
-> 环境变量可参考根目录 [.env.example](.env.example)。
+日常使用时，确认 MySQL 正在运行后直接[启动后端和前端](docs/本机启动与数据库操作指南.md#app)，默认访问 <http://localhost:5173>。
 
 ## 测试账号
 
@@ -40,7 +27,7 @@
 
 ## 数据库脚本
 
-脚本用途与执行顺序见 [database/README.md](database/README.md)。一次性跑完全部脚本：
+脚本用途与执行顺序见 [database/README.md](database/README.md)。以下为 Linux / macOS 的可选 Bash 命令，执行前需先[配置业务账号](docs/本机启动与数据库操作指南.md#init)。
 
 ```bash
 ./scripts/init-database.sh          # 结构 + 种子 + 必做查询 + 事务 + 触发器（01—06、10）

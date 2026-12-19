@@ -18,7 +18,7 @@
 | 10 | `10_triggers.sql` | 审计表 `video_audit` 与两个 `videos` 触发器 | 01 |
 | 11 | `11_concurrency.sql` | 并发实验测试夹具与单会话对照演示 | 01 |
 | 12 | `12_advanced_queries.sql` | 窗口函数与递归 CTE 五条查询 | 07 + 09 |
-| 13 | `13_trigger_demo.sql` | 验证审计、回滚和逻辑删除不可逆 | 04 + 10 |
+| 13 | `13_trigger_test.sql` | 验证审计、回滚和逻辑删除不可逆 | 04 + 10 |
 
 基础初始化和性能实验分别运行以下命令（详细本机配置见 [../docs/本机启动与数据库操作指南.md](../docs/本机启动与数据库操作指南.md)）：
 
@@ -30,12 +30,12 @@
 ./scripts/init-database.sh --perf
 ```
 
-`04_seed.sql` 在空库中一次写入整份快照；已含用户、视频或分类的库会跳过快照导入。快照保留记录 ID 和时间，复建的账号统一使用演示密码 `password`。并发和审计实验按需单独执行 `11_concurrency.sql` 和 `13_trigger_demo.sql`。
+`04_seed.sql` 在空库中一次写入整份快照；已含用户、视频或分类的库会跳过快照导入。快照保留记录 ID 和时间，复建的账号统一使用演示密码 `password`。并发和审计实验按需单独执行 `11_concurrency.sql` 和 `13_trigger_test.sql`。
 
-触发器演示位于 `13_trigger_demo.sql`。最后一步会故意抛 `ERROR 1644 (45000)`，演示已删除作品不可恢复。手工执行可用 `--force` 继续执行最后的回滚：
+`13_trigger_test.sql` 用于人工验收。先确认库中有已发布作品，再核对删除后是否新增一条 DELETE 审计、回滚后记录数是否恢复、只改标题时记录数是否不变。最后一步尝试恢复已删除作品，预期收到 `ERROR 1644 (45000)`。使用 `--force` 可继续执行最后的回滚，需同时检查是否有其他错误。
 
 ```bash
-mysql -h 127.0.0.1 -P 3306 -u root -p --force < database/13_trigger_demo.sql
+mysql -h 127.0.0.1 -P 3306 -u root -p --force < database/13_trigger_test.sql
 ```
 
 ## 可重复执行的实现方式
